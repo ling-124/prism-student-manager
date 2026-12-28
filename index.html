@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="棱塔学生管理系统在线演示。可使用虚构数据体验学生转班、班号变更、学会统计和系人数核对。" />
+    <title>棱塔 · 学生管理系统</title>
+    <link rel="icon" href="mark.svg" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="terminal.css" />
+    <script defer src="demo.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <div id="shade"></div>
+    <aside>
+      <div class="brand">
+        <img src="mark.svg" alt="" />
+        <div>棱塔 <b>PRISM</b><small>学生管理系统</small></div>
+      </div>
+      <div class="brand terminal-brand">
+        <div><span>学生管理系统</span><small>STUDENT ARCHIVE</small></div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="foot">
+        <span class="signal"></span>
+        <div>演示数据<small>PRISM DEMO</small></div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="导航菜单"></button>
+        <div id="crumb"></div>
+        <div class="tools">
+          <span id="status" role="status">演示版</span
+          ><button id="reset" title="恢复初始演示数据">重置</button><button id="refresh" title="刷新数据" aria-label="刷新数据"></button>
+          <details id="themes">
+            <summary id="theme" title="切换主题" aria-label="切换主题">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M14 3a5 5 0 0 1-4 0L3 6l2 6 3-1v10h8V11l3 1 2-6Z" />
+              </svg>
+              <span></span>
+              <svg class="icon" aria-hidden="true">
+                <use href="icons.svg#chevron-down" />
+              </svg>
+            </summary>
+            <div id="themeList" role="group" aria-label="界面主题"></div>
+          </details>
+          <details id="roster" hidden>
+            <summary title="选择干员" aria-label="选择干员">
+              <img alt="" />
+            </summary>
+            <div
+              id="operators"
+              role="group"
+              aria-label="选择固定展示的干员"
+            ></div>
+          </details>
+        </div>
+      </header>
+      <section id="hero">
+        <div id="heroText"></div>
+        <div id="showcase" hidden>
+          <div id="portrait" aria-hidden="true"></div>
+          <div id="caption"><small></small><b></b></div>
+          <div id="switcher">
+            <button id="back" aria-label="上一位干员">
+              <svg class="icon"><use href="icons.svg#chevron-left" /></svg>
+            </button>
+            <span></span>
+            <button id="forward" aria-label="下一位干员">
+              <svg class="icon"><use href="icons.svg#chevron-right" /></svg>
+            </button>
+            <button id="play"></button>
+          </div>
+        </div>
+      </section>
+      <div id="workspace">
+        <div id="alert" hidden></div>
+        <div id="panel"></div>
+      </div>
+    </main>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
