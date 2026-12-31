@@ -93,7 +93,7 @@ const labels = {
   society_name: "学会名称",
   founded_year: "成立年份",
   location: "活动地点",
-  join_year: "加入年份",
+  join_year: "入会年份",
   members: "成员名单",
   actual_count: "实际人数",
   status: "核对结果",
@@ -469,6 +469,49 @@ function show(title, html, button, destructive = false) {
 dialog.oncancel = (e) => {
   if (busy) e.preventDefault();
 };
+// 表单按当前快照给出界限。演示版保存时还会重新读取浏览器中的记录。
+function installYearBounds(form, table) {
+  const hint = form.querySelector("#yearHint");
+  if (!hint) return;
+  const membership = table === "Membership";
+  const year = form.elements.namedItem(membership ? "join_year" : "founded_year");
+  const society = form.elements.namedItem("society_id");
+  const error = form.querySelector("#error");
+  year.setAttribute("aria-describedby", "yearHint error");
+
+  function validate() {
+    const bound = membership
+      ? db.Society.find((s) => s.society_id === society.value)?.founded_year
+      : db.Membership.reduce(
+          (first, m) =>
+            m.society_id === society.value && (first == null || m.join_year < first)
+              ? m.join_year
+              : first,
+          null,
+        );
+    year.min = membership && bound != null ? bound : 1900;
+    year.max = !membership && bound != null ? bound : 2100;
+    hint.textContent = membership
+      ? bound == null
+        ? "选择学会后可查看最早入会年份。"
+        : `该学会成立于 ${bound} 年，成立当年即可入会。`
+      : bound == null
+        ? "该学会暂无成员，成立年份可填 1900 至 2100 年。"
+        : `现有成员最早于 ${bound} 年入会。`;
+    let message = "";
+    if (bound != null && membership && year.valueAsNumber < bound)
+      message = `入会年份不能早于学会成立年份（${bound} 年）。`;
+    if (bound != null && !membership && year.valueAsNumber > bound)
+      message = `成立年份不能晚于最早入会年份（${bound} 年）。`;
+    year.setCustomValidity(message);
+    year.setAttribute("aria-invalid", message ? "true" : "false");
+    error.textContent = message;
+    error.hidden = !message;
+  }
+  year.addEventListener("input", validate);
+  if (membership) society.addEventListener("change", validate);
+  validate();
+}
 function editor(action, row = {}) {
   const table = page,
     n = pages[table][3],
@@ -521,6 +564,8 @@ function editor(action, row = {}) {
       })
       .join("");
     html += "<small>仅供演示，请勿填写真实个人信息。</small>";
+    if (table === "Membership" || (table === "Society" && action === "edit"))
+      html += '<small id="yearHint" aria-live="polite"></small>';
     if (table === "Student")
       html += "<small>保存后，班级和系的人数会自动更新。</small>";
     if (table === "Class" && action === "edit")
@@ -532,6 +577,7 @@ function editor(action, row = {}) {
     action === "delete" ? "确认删除" : action === "check" ? "开始核对" : "保存",
     action === "delete",
   );
+  installYearBounds(dialog.querySelector("form"), table);
   dialog.querySelector("form").onsubmit = async (e) => {
     e.preventDefault();
     if (busy || loading) return;

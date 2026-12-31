@@ -139,6 +139,14 @@ const demo = (() => {
     if (table === "Class" && rows.some((r,i) => (action === "add" || i !== index)
         && r.major_id === row.major_id && r.enrollment_year === row.enrollment_year))
       throw Error("该专业在此入学年份已有班级");
+    if (table === "Membership") {
+      const society = data.Society.find(s => s.society_id === row.society_id);
+      if (row.join_year < society.founded_year)
+        throw Error("入会年份不能早于学会成立年份，请刷新后确认。");
+    }
+    if (table === "Society" && data.Membership.some(
+        m => m.society_id === row.society_id && m.join_year < row.founded_year))
+      throw Error("成立年份不能晚于现有成员最早的入会年份，请刷新后确认。");
     if (action === "add") rows.push(row);
     else rows[index] = row;
   }
